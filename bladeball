@@ -1,0 +1,795 @@
+-- Blade Ball | EchoX
+-- Rayfield GUI Script
+
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+local Players          = game:GetService("Players")
+local RunService       = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService     = game:GetService("TweenService")
+local Lighting         = game:GetService("Lighting")
+local LocalPlayer      = Players.LocalPlayer
+local Camera           = workspace.CurrentCamera
+
+-- ══════════════════════════════════════
+--           WINDOW + THEME
+-- ══════════════════════════════════════
+
+local Window = Rayfield:CreateWindow({
+    Name            = "Blade Ball | EchoX",
+    LoadingTitle    = "EchoX",
+    LoadingSubtitle = "Blade Ball",
+    Theme = {
+        TextColor                     = Color3.fromRGB(225, 225, 225),
+        Background                    = Color3.fromRGB(13, 13, 13),
+        Topbar                        = Color3.fromRGB(18, 18, 18),
+        Shadow                        = Color3.fromRGB(8, 8, 8),
+        NotificationBackground        = Color3.fromRGB(18, 18, 18),
+        NotificationActionsBackground = Color3.fromRGB(235, 235, 235),
+        TabBackground                 = Color3.fromRGB(22, 22, 22),
+        TabStroke                     = Color3.fromRGB(30, 30, 30),
+        TabBackgroundSelected         = Color3.fromRGB(235, 235, 235),
+        TabTextColor                  = Color3.fromRGB(200, 200, 200),
+        SelectedTabTextColor          = Color3.fromRGB(20, 20, 20),
+        ElementBackground             = Color3.fromRGB(20, 20, 20),
+        ElementBackgroundHover        = Color3.fromRGB(26, 26, 26),
+        SecondaryElementBackground    = Color3.fromRGB(16, 16, 16),
+        ElementStroke                 = Color3.fromRGB(32, 32, 32),
+        SecondaryElementStroke        = Color3.fromRGB(24, 24, 24),
+        SliderBackground              = Color3.fromRGB(80, 160, 255),
+        SliderProgress                = Color3.fromRGB(80, 160, 255),
+        SliderStroke                  = Color3.fromRGB(120, 190, 255),
+        ToggleBackground              = Color3.fromRGB(18, 18, 18),
+        ToggleEnabled                 = Color3.fromRGB(0, 170, 255),
+        ToggleDisabled                = Color3.fromRGB(60, 60, 60),
+        ToggleEnabledStroke           = Color3.fromRGB(0, 200, 255),
+        ToggleDisabledStroke          = Color3.fromRGB(90, 90, 90),
+        ToggleEnabledOuterStroke      = Color3.fromRGB(40, 40, 40),
+        ToggleDisabledOuterStroke     = Color3.fromRGB(30, 30, 30),
+        DropdownSelected              = Color3.fromRGB(28, 28, 28),
+        DropdownUnselected            = Color3.fromRGB(18, 18, 18),
+        InputBackground               = Color3.fromRGB(18, 18, 18),
+        InputStroke                   = Color3.fromRGB(40, 40, 40),
+        PlaceholderColor              = Color3.fromRGB(140, 140, 140),
+    },
+    DisableRayfieldPrompts = false,
+    DisableBuildWarnings   = false,
+    ConfigurationSaving = {
+        Enabled    = true,
+        FolderName = "EchoX",
+        FileName   = "BladeBall"
+    },
+    Discord   = { Enabled = false },
+    KeySystem = false,
+})
+
+-- ══════════════════════════════════════
+--        EXECUTOR DETECTION
+-- ══════════════════════════════════════
+
+local executorName = "Unknown"
+
+local executorChecks = {
+    { check = function() return syn and syn.request end, name = "Synapse X"   },
+    { check = function() return SYNAPSE_LOADED       end, name = "Synapse Z"   },
+    { check = function() return KRNL_ENV             end, name = "KRNL"        },
+    { check = function() return electron             end, name = "Electron"    },
+    { check = function() return scriptware           end, name = "Scriptware"  },
+    { check = function() return sw_context           end, name = "Scriptware"  },
+    { check = function() return comet               end, name = "Comet"       },
+    { check = function() return penguinware          end, name = "Penguinware" },
+    { check = function() return trigon              end, name = "Trigon Evo"  },
+    { check = function() return cryptic             end, name = "Cryptic"     },
+    { check = function() return sentinel            end, name = "Sentinel"    },
+    { check = function() return velocity            end, name = "Velocity"    },
+    { check = function() return nucleus             end, name = "Nucleus"     },
+    { check = function() return bunni              end, name = "Bunni.lol"   },
+    { check = function() return seliware           end, name = "Seliware"    },
+    { check = function() return SOLARA_LOADED       end, name = "Solara"      },
+    { check = function() return xeno               end, name = "Xeno"        },
+    { check = function() return macsploit          end, name = "MacSploit"   },
+    { check = function() return DELTA_ENV          end, name = "Delta"       },
+    { check = function() return Delta              end, name = "Delta"       },
+    { check = function() return ARCEUSX            end, name = "Arceus X"    },
+    { check = function() return ArcX               end, name = "Arceus X V5" },
+    { check = function() return swift              end, name = "Swift"       },
+    { check = function() return valex              end, name = "Valex"       },
+    { check = function() return wave               end, name = "Wave"        },
+    { check = function() return nihon              end, name = "Nihon"       },
+    { check = function() return fluxus             end, name = "Fluxus"      },
+    { check = function() return identifyexecutor   end, name = identifyexecutor and identifyexecutor() or nil },
+}
+
+for _, entry in ipairs(executorChecks) do
+    local ok, result = pcall(entry.check)
+    if ok and result then
+        executorName = entry.name or executorName
+        break
+    end
+end
+
+-- ══════════════════════════════════════
+--    UNIVERSAL CLICK SIMULATION
+-- ══════════════════════════════════════
+
+local function simulateClick()
+    if mouse1click then
+        pcall(mouse1click); return
+    end
+    if mouse1press and mouse1release then
+        pcall(mouse1press); task.wait(0.03); pcall(mouse1release); return
+    end
+    if syn and syn.mouse_button1_click then
+        pcall(syn.mouse_button1_click); return
+    end
+    if Input then
+        local ok = pcall(function() Input.mouse_button1_click() end)
+        if ok then return end
+    end
+    local okVIM, VIM = pcall(function() return game:GetService("VirtualInputManager") end)
+    if okVIM and VIM then
+        pcall(function()
+            VIM:SendMouseButtonEvent(0, 0, 0, true,  game, 0)
+            task.wait(0.03)
+            VIM:SendMouseButtonEvent(0, 0, 0, false, game, 0)
+        end)
+        return
+    end
+    pcall(function()
+        local uis = game:GetService("UserInputService")
+        uis:SendInput(Enum.UserInputType.MouseButton1, Enum.UserInputState.Begin, 0, 0)
+        task.wait(0.03)
+        uis:SendInput(Enum.UserInputType.MouseButton1, Enum.UserInputState.End,   0, 0)
+    end)
+end
+
+-- ══════════════════════════════════════
+--      BALL DETECTION SYSTEM
+-- ══════════════════════════════════════
+
+local cachedBall      = nil
+local ballSearchDirty = true
+
+local function isBallPart(obj)
+    return obj ~= nil
+        and obj.Name == "Ball"
+        and obj:IsA("BasePart")
+        and obj.Parent ~= nil
+end
+
+local function scanForBall()
+    for _, obj in ipairs(workspace:GetDescendants()) do
+        if isBallPart(obj) then
+            cachedBall = obj
+            ballSearchDirty = false
+            return obj
+        end
+    end
+    cachedBall = nil
+    ballSearchDirty = false
+    return nil
+end
+
+scanForBall()
+
+game.DescendantAdded:Connect(function(obj)
+    if isBallPart(obj) then
+        cachedBall = obj
+        ballSearchDirty = false
+    end
+end)
+
+workspace.DescendantAdded:Connect(function(obj)
+    if isBallPart(obj) then
+        cachedBall = obj
+        ballSearchDirty = false
+    end
+end)
+
+game.DescendantRemoving:Connect(function(obj)
+    if obj == cachedBall then
+        cachedBall = nil
+        ballSearchDirty = true
+    end
+end)
+
+RunService.Heartbeat:Connect(function()
+    if cachedBall and (not cachedBall.Parent or not isBallPart(cachedBall)) then
+        cachedBall = nil
+        ballSearchDirty = true
+    end
+    if ballSearchDirty and not cachedBall then
+        scanForBall()
+    end
+end)
+
+-- ══════════════════════════════════════
+--              STATE
+-- ══════════════════════════════════════
+
+local autoHitEnabled = false
+local HIT_RANGE      = 3
+local lastHitTime    = 0
+local HIT_COOLDOWN   = 0.06
+
+local playerESPEnabled = false
+local espHighlights    = {}
+local espBillboards    = {}
+
+local originalBrightness = Lighting.Brightness
+local originalAmbient    = Lighting.Ambient
+local originalFogEnd     = Lighting.FogEnd
+local originalFogStart   = Lighting.FogStart
+
+local tpWalkEnabled = false
+local tpWalkSpeed   = 50
+local noclipEnabled = false
+local infJumpEnabled= false
+local jumpConn      = nil
+
+-- ══════════════════════════════════════
+--          WATERMARK STATS VARS
+-- Shared between watermark + info tab
+-- ══════════════════════════════════════
+
+local wmFPS      = 0
+local wmPing     = 0
+local wmExecutor = executorName
+
+RunService.RenderStepped:Connect(function(dt)
+    wmFPS = math.floor(1 / dt)
+end)
+
+task.spawn(function()
+    while true do
+        task.wait(2)
+        local ok, ping = pcall(function()
+            return math.floor(
+                game:GetService("Stats").Network.ServerStatsItem["Data Ping"]:GetValue()
+            )
+        end)
+        wmPing = ok and ping or 0
+    end
+end)
+
+-- ══════════════════════════════════════
+--           WATERMARK
+-- ══════════════════════════════════════
+
+task.spawn(function()
+    task.wait(1)
+    pcall(function()
+        -- Remove any existing watermark
+        local existing = LocalPlayer.PlayerGui:FindFirstChild("EchoXWatermark")
+        if existing then existing:Destroy() end
+
+        local wGui = Instance.new("ScreenGui")
+        wGui.Name           = "EchoXWatermark"
+        wGui.ResetOnSpawn   = false
+        wGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+        wGui.Parent         = LocalPlayer.PlayerGui
+
+        -- Outer container
+        local frame = Instance.new("Frame")
+        frame.Size                   = UDim2.new(0, 420, 0, 36)
+        frame.Position               = UDim2.new(0.5, -210, 0, 6)
+        frame.BackgroundColor3       = Color3.fromRGB(10, 10, 10)
+        frame.BackgroundTransparency = 0.15
+        frame.BorderSizePixel        = 0
+        frame.Parent                 = wGui
+
+        local outerCorner = Instance.new("UICorner")
+        outerCorner.CornerRadius = UDim.new(0, 5)
+        outerCorner.Parent       = frame
+
+        local stroke = Instance.new("UIStroke")
+        stroke.Color        = Color3.fromRGB(35, 35, 35)
+        stroke.Thickness    = 1
+        stroke.Transparency = 0
+        stroke.Parent       = frame
+
+        -- 1px top accent line
+        local accent = Instance.new("Frame")
+        accent.Size             = UDim2.new(1, 0, 0, 1)
+        accent.Position         = UDim2.new(0, 0, 0, 0)
+        accent.BackgroundColor3 = Color3.fromRGB(80, 160, 255)
+        accent.BorderSizePixel  = 0
+        accent.ZIndex           = 2
+        accent.Parent           = frame
+
+        local accentCorner = Instance.new("UICorner")
+        accentCorner.CornerRadius = UDim.new(0, 5)
+        accentCorner.Parent       = accent
+
+        -- Inner content frame
+        local inner = Instance.new("Frame")
+        inner.Size                   = UDim2.new(1, 0, 1, 0)
+        inner.Position               = UDim2.new(0, 0, 0, 0)
+        inner.BackgroundTransparency = 1
+        inner.BorderSizePixel        = 0
+        inner.Parent                 = frame
+
+        local layout = Instance.new("UIListLayout")
+        layout.FillDirection        = Enum.FillDirection.Horizontal
+        layout.VerticalAlignment    = Enum.VerticalAlignment.Center
+        layout.HorizontalAlignment  = Enum.HorizontalAlignment.Center
+        layout.Padding              = UDim.new(0, 0)
+        layout.Parent               = inner
+
+        local function MakeLabel(text, bold)
+            local lbl = Instance.new("TextLabel")
+            lbl.BackgroundTransparency = 1
+            lbl.Size                   = UDim2.new(0, 0, 1, 0)
+            lbl.AutomaticSize          = Enum.AutomaticSize.X
+            lbl.Text                   = text
+            lbl.Font                   = bold and Enum.Font.GothamBold or Enum.Font.Gotham
+            lbl.TextSize               = 12
+            lbl.TextColor3             = Color3.fromRGB(220, 220, 220)
+            lbl.TextStrokeTransparency = 1
+            lbl.Parent                 = inner
+            return lbl
+        end
+
+        local function MakeDivider()
+            local d = Instance.new("TextLabel")
+            d.BackgroundTransparency = 1
+            d.Size                   = UDim2.new(0, 18, 1, 0)
+            d.Text                   = "│"
+            d.Font                   = Enum.Font.Gotham
+            d.TextSize               = 11
+            d.TextColor3             = Color3.fromRGB(50, 50, 50)
+            d.TextStrokeTransparency = 1
+            d.Parent                 = inner
+            return d
+        end
+
+        -- Left padding
+        local padL = Instance.new("Frame")
+        padL.Size                   = UDim2.new(0, 10, 1, 0)
+        padL.BackgroundTransparency = 1
+        padL.Parent                 = inner
+
+        -- Sections: EchoX | Blade Ball | discord | FPS Ping Executor
+        local brandLbl   = MakeLabel("EchoX", true)
+        MakeDivider()
+        local gameLbl    = MakeLabel("Blade Ball", true)
+        MakeDivider()
+        local discordLbl = MakeLabel("discord.gg/R52NpWuyfd", false)
+        MakeDivider()
+        local statsLbl   = MakeLabel("FPS: 0  Ping: 0ms  " .. wmExecutor, false)
+
+        -- Right padding
+        local padR = Instance.new("Frame")
+        padR.Size                   = UDim2.new(0, 10, 1, 0)
+        padR.BackgroundTransparency = 1
+        padR.Parent                 = inner
+
+        -- Rainbow cycle
+        local hue = 0
+        RunService.Heartbeat:Connect(function(dt)
+            hue = (hue + dt * 0.3) % 1
+            local col = Color3.fromHSV(hue, 0.85, 1)
+            brandLbl.TextColor3     = col
+            gameLbl.TextColor3      = col
+            discordLbl.TextColor3   = col
+            statsLbl.TextColor3     = col
+            accent.BackgroundColor3 = col
+            statsLbl.Text = "FPS: " .. wmFPS .. "  Ping: " .. wmPing .. "ms  " .. wmExecutor
+        end)
+    end)
+end)
+
+-- ══════════════════════════════════════
+--          HELPERS
+-- ══════════════════════════════════════
+
+local function getRootPart(char)
+    return char and (char:FindFirstChild("HumanoidRootPart") or char:FindFirstChild("Torso"))
+end
+
+local function getLocalRoot()
+    return getRootPart(LocalPlayer.Character)
+end
+
+local function getHWID()
+    local s, r = pcall(function()
+        return game:GetService("RbxAnalyticsService"):GetClientId()
+    end)
+    return (s and r) or "Unavailable"
+end
+
+local function getDevice()
+    if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then
+        return "Mobile"
+    elseif UserInputService.GamepadEnabled then
+        return "Console"
+    else
+        return "PC"
+    end
+end
+
+local function getPlatform()
+    local ok, info = pcall(function()
+        return game:GetService("UserInputService"):GetPlatform()
+    end)
+    return ok and tostring(info):gsub("Enum.Platform.", "") or "Unknown"
+end
+
+-- ══════════════════════════════════════
+--         TAB 1 — INFO
+-- ══════════════════════════════════════
+
+local InfoTab = Window:CreateTab("Info", 4483362458)
+
+InfoTab:CreateSection("EchoX")
+InfoTab:CreateLabel("Thanks for using Blade Ball | EchoX! Built for the community — use it responsibly!")
+InfoTab:CreateDivider()
+InfoTab:CreateSection("User Info")
+
+InfoTab:CreateLabel("User: "     .. LocalPlayer.Name)
+InfoTab:CreateLabel("User ID: "  .. tostring(LocalPlayer.UserId))
+InfoTab:CreateLabel("HWID: "     .. getHWID())
+InfoTab:CreateLabel("Executor: " .. executorName)
+InfoTab:CreateLabel("Device: "   .. getDevice())
+InfoTab:CreateLabel("Platform: " .. getPlatform())
+
+local fpsLabel  = InfoTab:CreateLabel("FPS: --")
+local pingLabel = InfoTab:CreateLabel("Ping: --")
+
+task.spawn(function()
+    while true do
+        task.wait(0.5)
+        pcall(function() fpsLabel:Set("FPS: "   .. wmFPS) end)
+        pcall(function() pingLabel:Set("Ping: " .. wmPing .. " ms") end)
+    end
+end)
+
+-- ══════════════════════════════════════
+--         TAB 2 — AUTO
+-- ══════════════════════════════════════
+
+local AutoTab = Window:CreateTab("Auto", 4483362458)
+
+AutoTab:CreateToggle({
+    Name         = "Auto Hit",
+    CurrentValue = false,
+    Flag         = "AutoHitToggle",
+    Callback     = function(value)
+        autoHitEnabled = value
+        Rayfield:Notify({
+            Title    = "Auto Hit",
+            Content  = value and "Enabled" or "Disabled",
+            Duration = 2,
+            Image    = 4483362458,
+        })
+    end,
+})
+
+AutoTab:CreateSlider({
+    Name         = "Hit Range (Studs)",
+    Range        = {1, 15},
+    Increment    = 0.5,
+    Suffix       = " studs",
+    CurrentValue = 3,
+    Flag         = "HitRangeSlider",
+    Callback     = function(value)
+        HIT_RANGE = value
+    end,
+})
+
+AutoTab:CreateLabel("Triple-layer ball detection: game events + workspace events + per-frame revalidation.")
+
+RunService.Heartbeat:Connect(function()
+    if not autoHitEnabled then return end
+    local root = getLocalRoot()
+    if not root then return end
+    local ball = cachedBall
+    if not ball or not ball.Parent then return end
+    local dist = (ball.Position - root.Position).Magnitude
+    if dist <= HIT_RANGE then
+        local now = tick()
+        if (now - lastHitTime) >= HIT_COOLDOWN then
+            lastHitTime = now
+            simulateClick()
+        end
+    end
+end)
+
+-- ══════════════════════════════════════
+--         TAB 3 — ESP
+-- ══════════════════════════════════════
+
+local ESPTab = Window:CreateTab("ESP", 4483362458)
+
+local function removePlayerESP(player)
+    if espHighlights[player] then espHighlights[player]:Destroy(); espHighlights[player] = nil end
+    if espBillboards[player] then espBillboards[player]:Destroy(); espBillboards[player] = nil end
+end
+
+local function createPlayerESP(player)
+    if player == LocalPlayer then return end
+    local char = player.Character
+    if not char then return end
+    local root = getRootPart(char)
+    if not root then return end
+
+    local hl = Instance.new("Highlight")
+    hl.FillColor           = Color3.fromRGB(255, 50, 50)
+    hl.OutlineColor        = Color3.fromRGB(255, 255, 255)
+    hl.FillTransparency    = 0.5
+    hl.OutlineTransparency = 0
+    hl.Adornee             = char
+    hl.Parent              = char
+    espHighlights[player]  = hl
+
+    local bg = Instance.new("BillboardGui")
+    bg.Adornee     = root
+    bg.Size        = UDim2.new(0, 150, 0, 45)
+    bg.StudsOffset = Vector3.new(0, 3, 0)
+    bg.AlwaysOnTop = true
+    bg.Parent      = root
+
+    local nameLabel = Instance.new("TextLabel")
+    nameLabel.Size                   = UDim2.new(1, 0, 0.5, 0)
+    nameLabel.BackgroundTransparency = 1
+    nameLabel.Text                   = player.Name
+    nameLabel.TextColor3             = Color3.fromRGB(255, 80, 80)
+    nameLabel.TextStrokeTransparency = 0
+    nameLabel.TextScaled             = true
+    nameLabel.Font                   = Enum.Font.GothamBold
+    nameLabel.Parent                 = bg
+
+    local distLabel = Instance.new("TextLabel")
+    distLabel.Name                   = "DistLabel"
+    distLabel.Size                   = UDim2.new(1, 0, 0.5, 0)
+    distLabel.Position               = UDim2.new(0, 0, 0.5, 0)
+    distLabel.BackgroundTransparency = 1
+    distLabel.Text                   = "-- studs"
+    distLabel.TextColor3             = Color3.fromRGB(255, 255, 255)
+    distLabel.TextStrokeTransparency = 0
+    distLabel.TextScaled             = true
+    distLabel.Font                   = Enum.Font.Gotham
+    distLabel.Parent                 = bg
+
+    espBillboards[player] = bg
+end
+
+local function refreshPlayerESP()
+    for player in pairs(espHighlights) do removePlayerESP(player) end
+    if not playerESPEnabled then return end
+    for _, p in ipairs(Players:GetPlayers()) do createPlayerESP(p) end
+end
+
+ESPTab:CreateSection("Player ESP")
+
+ESPTab:CreateToggle({
+    Name         = "Player ESP (Highlight + Name + Distance)",
+    CurrentValue = false,
+    Flag         = "PlayerESPToggle",
+    Callback     = function(value)
+        playerESPEnabled = value
+        refreshPlayerESP()
+        if value then
+            for _, player in ipairs(Players:GetPlayers()) do
+                if player ~= LocalPlayer then
+                    player.CharacterAdded:Connect(function()
+                        task.wait(0.5)
+                        if playerESPEnabled then createPlayerESP(player) end
+                    end)
+                end
+            end
+            Players.PlayerAdded:Connect(function(player)
+                player.CharacterAdded:Connect(function()
+                    task.wait(0.5)
+                    if playerESPEnabled then createPlayerESP(player) end
+                end)
+            end)
+            Players.PlayerRemoving:Connect(removePlayerESP)
+        end
+    end,
+})
+
+RunService.RenderStepped:Connect(function()
+    if not playerESPEnabled then return end
+    local localRoot = getLocalRoot()
+    if not localRoot then return end
+    for player, bg in pairs(espBillboards) do
+        if bg and bg.Parent then
+            local char = player.Character
+            local root = char and getRootPart(char)
+            if root then
+                local dist = math.floor((root.Position - localRoot.Position).Magnitude)
+                local dl = bg:FindFirstChild("DistLabel")
+                if dl then dl.Text = dist .. " studs" end
+            end
+        end
+    end
+end)
+
+-- ══════════════════════════════════════
+--         TAB 4 — MOVEMENT
+-- ══════════════════════════════════════
+
+local MoveTab = Window:CreateTab("Movement", 4483362458)
+
+MoveTab:CreateSection("TP Walk")
+
+MoveTab:CreateToggle({
+    Name         = "TPWalk",
+    CurrentValue = false,
+    Flag         = "TPWalkToggle",
+    Callback     = function(value)
+        tpWalkEnabled = value
+    end,
+})
+
+MoveTab:CreateSlider({
+    Name         = "TPWalk Speed",
+    Range        = {10, 300},
+    Increment    = 5,
+    Suffix       = " studs/s",
+    CurrentValue = 50,
+    Flag         = "TPWalkSpeed",
+    Callback     = function(value)
+        tpWalkSpeed = value
+    end,
+})
+
+RunService.Heartbeat:Connect(function(dt)
+    if not tpWalkEnabled then return end
+    local char = LocalPlayer.Character
+    local root = getRootPart(char)
+    if not root then return end
+    local hum = char and char:FindFirstChildOfClass("Humanoid")
+    if not hum or hum.MoveDirection.Magnitude == 0 then return end
+    local targetPos = root.CFrame.Position + (hum.MoveDirection * tpWalkSpeed * dt)
+    TweenService:Create(
+        root,
+        TweenInfo.new(dt, Enum.EasingStyle.Linear),
+        { CFrame = CFrame.new(targetPos) * (root.CFrame - root.CFrame.Position) }
+    ):Play()
+end)
+
+MoveTab:CreateSection("Noclip")
+
+MoveTab:CreateToggle({
+    Name         = "Noclip",
+    CurrentValue = false,
+    Flag         = "NoclipToggle",
+    Callback     = function(value)
+        noclipEnabled = value
+        if not value then
+            local char = LocalPlayer.Character
+            if char then
+                for _, part in ipairs(char:GetDescendants()) do
+                    if part:IsA("BasePart") then part.CanCollide = true end
+                end
+            end
+        end
+    end,
+})
+
+RunService.Stepped:Connect(function()
+    if not noclipEnabled then return end
+    local char = LocalPlayer.Character
+    if not char then return end
+    for _, part in ipairs(char:GetDescendants()) do
+        if part:IsA("BasePart") then part.CanCollide = false end
+    end
+end)
+
+MoveTab:CreateSection("Infinite Jump")
+
+MoveTab:CreateToggle({
+    Name         = "Infinite Jump",
+    CurrentValue = false,
+    Flag         = "InfJumpToggle",
+    Callback     = function(value)
+        infJumpEnabled = value
+        if value then
+            if not jumpConn then
+                jumpConn = UserInputService.JumpRequest:Connect(function()
+                    if not infJumpEnabled then return end
+                    local char = LocalPlayer.Character
+                    local hum  = char and char:FindFirstChildOfClass("Humanoid")
+                    if hum then hum:ChangeState(Enum.HumanoidStateType.Jumping) end
+                end)
+            end
+        else
+            if jumpConn then jumpConn:Disconnect(); jumpConn = nil end
+        end
+    end,
+})
+
+-- ══════════════════════════════════════
+--         TAB 5 — WORLD
+-- ══════════════════════════════════════
+
+local WorldTab = Window:CreateTab("World", 4483362458)
+
+WorldTab:CreateSection("Camera")
+
+WorldTab:CreateSlider({
+    Name         = "Camera FOV",
+    Range        = {50, 120},
+    Increment    = 1,
+    Suffix       = "°",
+    CurrentValue = math.floor(Camera.FieldOfView),
+    Flag         = "CameraFOV",
+    Callback     = function(value)
+        Camera.FieldOfView = value
+    end,
+})
+
+WorldTab:CreateSection("Visuals")
+
+WorldTab:CreateToggle({
+    Name         = "Full Bright",
+    CurrentValue = false,
+    Flag         = "FullBright",
+    Callback     = function(value)
+        if value then
+            Lighting.Brightness    = 2
+            Lighting.ClockTime     = 14
+            Lighting.FogEnd        = 100000
+            Lighting.GlobalShadows = false
+            Lighting.Ambient       = Color3.fromRGB(255, 255, 255)
+        else
+            Lighting.Brightness    = originalBrightness
+            Lighting.Ambient       = originalAmbient
+            Lighting.GlobalShadows = true
+        end
+    end,
+})
+
+WorldTab:CreateToggle({
+    Name         = "No Fog",
+    CurrentValue = false,
+    Flag         = "NoFog",
+    Callback     = function(value)
+        if value then
+            Lighting.FogEnd   = 100000
+            Lighting.FogStart = 99999
+        else
+            Lighting.FogEnd   = originalFogEnd
+            Lighting.FogStart = originalFogStart
+        end
+    end,
+})
+
+WorldTab:CreateSection("Performance")
+
+WorldTab:CreateToggle({
+    Name         = "Boost FPS",
+    CurrentValue = false,
+    Flag         = "BoostFPS",
+    Callback     = function(value)
+        if value then
+            settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
+            for _, obj in ipairs(workspace:GetDescendants()) do
+                if obj:IsA("ParticleEmitter") or obj:IsA("Trail") or obj:IsA("Beam")
+                or obj:IsA("Smoke")           or obj:IsA("Fire")  or obj:IsA("Sparkles") then
+                    obj.Enabled = false
+                end
+            end
+        else
+            settings().Rendering.QualityLevel = Enum.QualityLevel.Automatic
+            for _, obj in ipairs(workspace:GetDescendants()) do
+                if obj:IsA("ParticleEmitter") or obj:IsA("Trail") or obj:IsA("Beam")
+                or obj:IsA("Smoke")           or obj:IsA("Fire")  or obj:IsA("Sparkles") then
+                    obj.Enabled = true
+                end
+            end
+        end
+    end,
+})
+
+-- ══════════════════════════════════════
+--              LOADED
+-- ══════════════════════════════════════
+
+Rayfield:Notify({
+    Title    = "Blade Ball | EchoX",
+    Content  = "Loaded on " .. executorName,
+    Duration = 4,
+    Image    = 4483362458,
+})
