@@ -16,8 +16,8 @@ local Camera           = workspace.CurrentCamera
 
 local Window = Rayfield:CreateWindow({
     Name            = "Blade Ball | EchoX",
-    LoadingTitle    = "EchoX",
-    LoadingSubtitle = "Blade Ball",
+    LoadingTitle    = "Loading...",
+    LoadingSubtitle = "0",
     Theme = {
         TextColor                     = Color3.fromRGB(225, 225, 225),
         Background                    = Color3.fromRGB(13, 13, 13),
